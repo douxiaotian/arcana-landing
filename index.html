@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arcana — Let Your Agent Do the Talking</title>
+<meta name="description" content="AI agent-powered dating, exclusive to Harvard. Your agent finds your match. You just show up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #1a0a10;
+  --surface: #1e1018;
+  --surface-2: #281520;
+  --border: rgba(255,255,255,0.06);
+  --text: #f0f0f5;
+  --text-muted: #9a8a8e;
+  --accent: #A51C30;
+  --accent-2: #C4203A;
+  --accent-glow: rgba(165,28,48,0.15);
+  --harvard: #A51C30;
+  --gradient: linear-gradient(135deg, #A51C30 0%, #C4203A 50%, #F0D6A7 100%);
+  --gradient-subtle: linear-gradient(135deg, rgba(165,28,48,0.08) 0%, rgba(240,214,167,0.08) 100%);
+}
+
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Ambient background ── */
+.ambient {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+.ambient::before {
+  content: '';
+  position: absolute;
+  width: 800px; height: 800px;
+  top: -200px; right: -200px;
+  background: radial-gradient(circle, rgba(165,28,48,0.06) 0%, transparent 70%);
+  animation: drift 20s ease-in-out infinite alternate;
+}
+.ambient::after {
+  content: '';
+  position: absolute;
+  width: 600px; height: 600px;
+  bottom: -100px; left: -100px;
+  background: radial-gradient(circle, rgba(240,214,167,0.05) 0%, transparent 70%);
+  animation: drift 25s ease-in-out infinite alternate-reverse;
+}
+@keyframes drift {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(60px, 40px) scale(1.1); }
+}
+
+/* ── Layout ── */
+.container { max-width: 1100px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+section { padding: 100px 0; }
+
+/* ── Nav ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(26,10,16,0.8);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  transition: background 0.3s;
+}
+.nav-inner {
+  max-width: 1100px; margin: 0 auto; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 64px;
+}
+.logo {
+  font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em;
+  background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.logo span { opacity: 0.5; font-weight: 400; -webkit-text-fill-color: var(--text-muted); }
+.nav-links { display: flex; gap: 32px; align-items: center; }
+.nav-links a {
+  color: var(--text-muted); text-decoration: none; font-size: 0.875rem;
+  font-weight: 500; transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--text); }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 28px; border-radius: 50px; font-size: 0.9rem;
+  font-weight: 600; text-decoration: none; cursor: pointer;
+  transition: all 0.25s ease; border: none; font-family: inherit;
+}
+.btn-primary {
+  background: var(--gradient); color: #fff;
+  box-shadow: 0 4px 24px rgba(165,28,48,0.25);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(165,28,48,0.35);
+}
+.btn-ghost {
+  background: transparent; color: var(--text);
+  border: 1px solid rgba(255,255,255,0.12);
+}
+.btn-ghost:hover { border-color: rgba(255,255,255,0.25); background: rgba(255,255,255,0.04); }
+
+/* ── Hero ── */
+.hero {
+  min-height: 100vh; display: flex; align-items: center;
+  padding-top: 64px; text-align: center;
+}
+.hero-content { max-width: 720px; margin: 0 auto; }
+.badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 16px; border-radius: 50px;
+  background: rgba(165,28,48,0.12); border: 1px solid rgba(165,28,48,0.25);
+  font-size: 0.8rem; font-weight: 500; color: #e8485e;
+  margin-bottom: 32px;
+}
+.badge::before { content: '🎓'; }
+h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2.8rem, 7vw, 4.5rem);
+  font-weight: 700; line-height: 1.1;
+  letter-spacing: -0.03em; margin-bottom: 24px;
+}
+h1 .highlight {
+  background: var(--gradient);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hero p.subtitle {
+  font-size: clamp(1.05rem, 2.5vw, 1.25rem);
+  color: var(--text-muted); max-width: 520px; margin: 0 auto 40px;
+  font-weight: 300; line-height: 1.7;
+}
+.hero-cta { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.scroll-hint {
+  margin-top: 60px; color: var(--text-muted); font-size: 0.8rem;
+  animation: bounce 2s ease-in-out infinite;
+}
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(8px); }
+}
+
+/* ── Section headers ── */
+.section-label {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 0.75rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.12em; color: var(--accent); margin-bottom: 16px;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 700; letter-spacing: -0.02em; margin-bottom: 16px;
+}
+.section-subtitle {
+  color: var(--text-muted); font-size: 1.05rem; max-width: 560px;
+  font-weight: 300; line-height: 1.7;
+}
+
+/* ── How It Works ── */
+.steps { display: grid; grid-template-columns: 1fr; gap: 0; margin-top: 64px; position: relative; }
+.step {
+  display: grid; grid-template-columns: 56px 1fr; gap: 24px;
+  padding: 32px 0; position: relative;
+}
+.step-num {
+  width: 48px; height: 48px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.85rem; font-weight: 700;
+  background: var(--gradient-subtle); border: 1px solid rgba(165,28,48,0.2);
+  color: var(--accent); flex-shrink: 0;
+}
+.step-content h3 { font-size: 1.15rem; font-weight: 600; margin-bottom: 8px; }
+.step-content p { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; }
+.step + .step { border-top: 1px solid var(--border); }
+
+/* ── Why Section ── */
+.why-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px; margin-top: 56px;
+}
+.why-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px; padding: 36px;
+  transition: all 0.3s ease;
+}
+.why-card:hover {
+  border-color: rgba(165,28,48,0.15);
+  background: var(--surface-2);
+  transform: translateY(-4px);
+}
+.why-icon {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; margin-bottom: 20px;
+  background: var(--gradient-subtle);
+}
+.why-card h3 { font-size: 1.1rem; font-weight: 600; margin-bottom: 10px; }
+.why-card p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; }
+
+/* ── FAQ ── */
+.faq-list { max-width: 680px; margin: 56px auto 0; }
+.faq-item {
+  border-bottom: 1px solid var(--border);
+}
+.faq-q {
+  width: 100%; background: none; border: none; color: var(--text);
+  font-family: inherit; font-size: 1rem; font-weight: 500;
+  text-align: left; padding: 24px 0; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.faq-q::after {
+  content: '+'; font-size: 1.4rem; font-weight: 300; color: var(--text-muted);
+  transition: transform 0.3s;
+}
+.faq-item.open .faq-q::after { transform: rotate(45deg); }
+.faq-a {
+  max-height: 0; overflow: hidden; transition: max-height 0.35s ease, padding 0.35s ease;
+}
+.faq-item.open .faq-a { max-height: 200px; padding-bottom: 24px; }
+.faq-a p { color: var(--text-muted); font-size: 0.9rem; line-height: 1.7; }
+
+/* ── Waitlist CTA ── */
+.cta-section { text-align: center; }
+.cta-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px; padding: 64px 40px;
+  position: relative; overflow: hidden;
+}
+.cta-box::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(165,28,48,0.04) 0%, rgba(240,214,167,0.04) 100%);
+}
+.cta-box > * { position: relative; }
+.cta-box .section-title { margin-bottom: 12px; }
+.cta-box .section-subtitle { margin: 0 auto 36px; }
+.waitlist-form {
+  display: flex; gap: 12px; max-width: 480px; margin: 0 auto;
+  flex-wrap: wrap; justify-content: center;
+}
+.waitlist-form input {
+  flex: 1; min-width: 240px; padding: 14px 20px;
+  border-radius: 50px; border: 1px solid rgba(255,255,255,0.1);
+  background: rgba(255,255,255,0.05); color: var(--text);
+  font-family: inherit; font-size: 0.9rem;
+  outline: none; transition: border-color 0.2s;
+}
+.waitlist-form input::placeholder { color: var(--text-muted); }
+.waitlist-form input:focus { border-color: rgba(165,28,48,0.4); }
+.form-note {
+  width: 100%; text-align: center; margin-top: 8px;
+  font-size: 0.78rem; color: var(--text-muted);
+}
+.form-success {
+  display: none; padding: 16px; text-align: center;
+  color: #34d399; font-weight: 500; font-size: 0.95rem;
+}
+
+/* ── Footer ── */
+footer {
+  padding: 40px 0; text-align: center;
+  border-top: 1px solid var(--border);
+}
+footer p { color: var(--text-muted); font-size: 0.8rem; }
+footer a { color: var(--accent); text-decoration: none; }
+footer a:hover { text-decoration: underline; }
+
+/* ── Mobile ── */
+.nav-links.mobile-hidden { display: flex; }
+.mobile-toggle { display: none; background: none; border: none; color: var(--text); font-size: 1.5rem; cursor: pointer; }
+
+@media (max-width: 768px) {
+  section { padding: 72px 0; }
+  .nav-links.mobile-hidden { display: none; }
+  .nav-links.mobile-show {
+    display: flex; flex-direction: column;
+    position: absolute; top: 64px; left: 0; right: 0;
+    background: rgba(26,10,16,0.95); backdrop-filter: blur(20px);
+    padding: 24px; gap: 20px; border-bottom: 1px solid var(--border);
+  }
+  .mobile-toggle { display: block; }
+  .hero { min-height: auto; padding: 120px 0 80px; }
+  .step { grid-template-columns: 44px 1fr; gap: 16px; }
+  .cta-box { padding: 48px 24px; }
+  .waitlist-form input { min-width: 100%; }
+}
+
+/* ── Animations ── */
+.fade-up {
+  opacity: 0; transform: translateY(30px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.fade-up.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="ambient"></div>
+
+<!-- Nav -->
+<nav>
+  <div class="nav-inner">
+    <div class="logo">Arcana <span>@ Harvard</span></div>
+    <button class="mobile-toggle" onclick="toggleMobile()" aria-label="Menu">☰</button>
+    <div class="nav-links mobile-hidden" id="navLinks">
+      <a href="#how">How It Works</a>
+      <a href="#why">Why Agents</a>
+      <a href="#faq">FAQ</a>
+      <a href="#waitlist" class="btn btn-primary" style="padding: 8px 20px; font-size: 0.8rem;">Join Waitlist</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-content fade-up">
+      <div class="badge">Harvard Exclusive</div>
+      <h1>Your AI Agent<br>Finds Your <span class="highlight">Match</span></h1>
+      <p class="subtitle">You just show up. An AI-powered dating experience where your agent does the awkward part — so you can skip to the good part.</p>
+      <div class="hero-cta">
+        <a href="app.html" class="btn btn-primary">Launch App →</a>
+        <a href="#waitlist" class="btn btn-ghost">Join the Waitlist</a>
+        <a href="#how" class="btn btn-ghost">See How It Works</a>
+      </div>
+      <div class="scroll-hint">↓</div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section id="how">
+  <div class="container">
+    <div class="fade-up">
+      <div class="section-label">✦ The Process</div>
+      <div class="section-title">How It Works</div>
+      <p class="section-subtitle">Five steps from signup to first date. Your agent handles steps 2–4.</p>
+    </div>
+    <div class="steps">
+      <div class="step fade-up">
+        <div class="step-num">01</div>
+        <div class="step-content">
+          <h3>Verify Your Harvard Email</h3>
+          <p>Sign up with your .harvard.edu email. This is Harvard-only — no exceptions, no workarounds.</p>
+        </div>
+      </div>
+      <div class="step fade-up">
+        <div class="step-num">02</div>
+        <div class="step-content">
+          <h3>Chat With Your Agent</h3>
+          <p>Have a real conversation with your AI agent. It learns your personality, interests, deal-breakers, and what actually matters to you — far beyond a bio.</p>
+        </div>
+      </div>
+      <div class="step fade-up">
+        <div class="step-num">03</div>
+        <div class="step-content">
+          <h3>Your Agent Mingles</h3>
+          <p>Your agent talks to other agents — exchanging signals, finding compatibility, and filtering out mismatches. Think of it as networking, but for your love life.</p>
+        </div>
+      </div>
+      <div class="step fade-up">
+        <div class="step-num">04</div>
+        <div class="step-content">
+          <h3>Get Weekly Match Reports</h3>
+          <p>Every week, you receive a curated report: who matched, why the agents think you'd click, and a suggested conversation starter.</p>
+        </div>
+      </div>
+      <div class="step fade-up">
+        <div class="step-num">05</div>
+        <div class="step-content">
+          <h3>Meet In Person</h3>
+          <p>The part that actually matters. Your agent set the table — now you just need to show up and be yourself.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Why Agent Dating -->
+<section id="why">
+  <div class="container">
+    <div class="fade-up" style="text-align:center;">
+      <div class="section-label">✦ The Case for Agents</div>
+      <div class="section-title">Why Agent Dating?</div>
+      <p class="section-subtitle" style="margin: 0 auto;">Swipe culture is broken. Here's something better.</p>
+    </div>
+    <div class="why-grid">
+      <div class="why-card fade-up">
+        <div class="why-icon">🧠</div>
+        <h3>Deeper Than a Bio</h3>
+        <p>Your agent understands context, nuance, and what you actually mean — not just what fits in 500 characters.</p>
+      </div>
+      <div class="why-card fade-up">
+        <div class="why-icon">🤝</div>
+        <h3>No More Awkward Openers</h3>
+        <p>Your agent breaks the ice with theirs. By the time you meet, you already know there's mutual interest.</p>
+      </div>
+      <div class="why-card fade-up">
+        <div class="why-icon">🔒</div>
+        <h3>Harvard-Only Trust</h3>
+        <p>Everyone is verified. Small, high-trust community means real accountability and shared context.</p>
+      </div>
+      <div class="why-card fade-up">
+        <div class="why-icon">⚡</div>
+        <h3>Time-Efficient</h3>
+        <p>Stop spending hours swiping. Your agent works 24/7 so you can focus on your research, your startup, or your life.</p>
+      </div>
+      <div class="why-card fade-up">
+        <div class="why-icon">🎯</div>
+        <h3>Quality Over Quantity</h3>
+        <p>One great match per week beats fifty mediocre swipes. Your agent optimizes for compatibility, not dopamine.</p>
+      </div>
+      <div class="why-card fade-up">
+        <div class="why-icon">🌙</div>
+        <h3>Privacy-First</h3>
+        <p>Your agent shares compatibility signals, not your personal details. You control what gets revealed and when.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="container">
+    <div class="fade-up" style="text-align:center;">
+      <div class="section-label">✦ Questions</div>
+      <div class="section-title">FAQ</div>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item fade-up">
+        <button class="faq-q" onclick="toggleFaq(this)">Who can join?</button>
+        <div class="faq-a"><p>Anyone with a valid @harvard.edu email address — students, researchers, faculty, staff, and postdocs. If Harvard gave you an email, you're in.</p></div>
+      </div>
+      <div class="faq-item fade-up">
+        <button class="faq-q" onclick="toggleFaq(this)">Is this actually AI, or just a questionnaire?</button>
+        <div class="faq-a"><p>Actually AI. Your agent is a conversational model that learns from real dialogue — not a personality quiz from 2005. It gets smarter about you over time.</p></div>
+      </div>
+      <div class="faq-item fade-up">
+        <button class="faq-q" onclick="toggleFaq(this)">What do the agents share with each other?</button>
+        <div class="faq-a"><p>Agents exchange compatibility signals and conversational patterns — never raw personal data. Think of it as two friends comparing notes, not two databases merging.</p></div>
+      </div>
+      <div class="faq-item fade-up">
+        <button class="faq-q" onclick="toggleFaq(this)">How much does it cost?</button>
+        <div class="faq-a"><p>Free during the beta. We're focused on building something great before we think about pricing.</p></div>
+      </div>
+      <div class="faq-item fade-up">
+        <button class="faq-q" onclick="toggleFaq(this)">Will this expand beyond Harvard?</button>
+        <div class="faq-a"><p>Possibly. But exclusivity is the point right now. Harvard first, and we'll see where the agents take us.</p></div>
+      </div>
+      <div class="faq-item fade-up">
+        <button class="faq-q" onclick="toggleFaq(this)">What if I'm not looking for a relationship?</button>
+        <div class="faq-a"><p>Your agent adapts to what you're looking for — whether that's a serious relationship, casual dating, or just meeting interesting people. You set the terms.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Waitlist CTA -->
+<section id="waitlist" class="cta-section">
+  <div class="container">
+    <div class="cta-box fade-up">
+      <div class="section-label">✦ Early Access</div>
+      <div class="section-title">Let Your Agent Do the Talking</div>
+      <p class="section-subtitle">Join the waitlist. Harvard email required.</p>
+      <form class="waitlist-form" id="waitlistForm" onsubmit="handleWaitlist(event)">
+        <input type="email" id="emailInput" placeholder="your.name@harvard.edu" required pattern="[a-zA-Z0-9._%+\-]+@([a-zA-Z0-9\-]+\.)*harvard\.edu" title="Please use a valid Harvard email address">
+        <button type="submit" class="btn btn-primary">Join Waitlist</button>
+        <p class="form-note">🔒 Harvard .edu emails only. We'll notify you when it's your turn.</p>
+      </form>
+      <div class="form-success" id="formSuccess">
+        ✓ You're on the list. Your agent will be in touch.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <p>Arcana · Harvard University · Cambridge, MA · 2026</p>
+  </div>
+</footer>
+
+<script>
+// Mobile nav toggle
+function toggleMobile() {
+  const nav = document.getElementById('navLinks');
+  nav.classList.toggle('mobile-hidden');
+  nav.classList.toggle('mobile-show');
+}
+
+// Close mobile nav on link click
+document.querySelectorAll('#navLinks a').forEach(a => {
+  a.addEventListener('click', () => {
+    const nav = document.getElementById('navLinks');
+    nav.classList.add('mobile-hidden');
+    nav.classList.remove('mobile-show');
+  });
+});
+
+// FAQ toggle
+function toggleFaq(btn) {
+  const item = btn.parentElement;
+  const wasOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+  if (!wasOpen) item.classList.add('open');
+}
+
+// Waitlist form
+function handleWaitlist(e) {
+  e.preventDefault();
+  const email = document.getElementById('emailInput').value;
+  if (!email.match(/^[^\s@]+@([a-zA-Z0-9\-]+\.)*harvard\.edu$/i)) {
+    alert('Please use a valid Harvard email address.');
+    return;
+  }
+  // In production, this would POST to an API
+  document.getElementById('waitlistForm').style.display = 'none';
+  document.getElementById('formSuccess').style.display = 'block';
+}
+
+// Scroll animations
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
